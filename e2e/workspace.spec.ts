@@ -487,9 +487,14 @@ test('first run loads directly only in an untouched workspace', async ({
   await page.getByLabel('Project name').fill('Fictional plan');
   await expect(sample).toBeDisabled();
   await page.getByRole('button', { name: 'Save project' }).click();
+  // press() does not wait for the save to finish and re-enable the button.
+  await expect(sample).toBeEnabled();
   await sample.press('Enter');
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(
+    page.getByRole('dialog', { name: 'Load example project' }),
+  ).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(sample).toBeFocused();
   await expect(
     page.getByRole('heading', { name: 'Fictional plan' }),
   ).toBeVisible();
