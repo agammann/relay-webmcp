@@ -1,5 +1,9 @@
 # Changes
 
+## 1.1.5
+
+- Load the example directly in an untouched workspace. Protect unsaved edits and require confirmation before replacing an existing project.
+
 ## 1.1.4
 
 - Publish the current dependency and Node 24/26 CI changes in a matching source release; prior source archives remain immutable.
