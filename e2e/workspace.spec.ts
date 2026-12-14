@@ -90,8 +90,7 @@ async function open(page: Page) {
 }
 async function example(page: Page) {
   await page.getByRole('button', { name: 'Explore an example' }).click();
-  await page.getByRole('checkbox').check();
-  await page.getByRole('button', { name: 'Replace current project' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(
     page.getByRole('heading', {
       name: 'Plan a community workshop',
@@ -477,4 +476,30 @@ test('mobile tasks and dialogs fit at 390 and 320 pixels', async ({
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
+});
+
+test('first run loads directly only in an untouched workspace', async ({
+  page,
+}) => {
+  await open(page);
+  const sample = page.getByRole('button', { name: 'Explore an example' });
+  await page.getByRole('button', { name: 'Project details' }).click();
+  await page.getByLabel('Project name').fill('Fictional plan');
+  await expect(sample).toBeDisabled();
+  await page.getByRole('button', { name: 'Save project' }).click();
+  await sample.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(
+    page.getByRole('heading', { name: 'Fictional plan' }),
+  ).toBeVisible();
+  await sample.click();
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Replace current project' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Plan a community workshop' }),
+  ).toBeVisible();
+  await sample.click();
+  await expect(page.getByRole('checkbox')).not.toBeChecked();
+  await page.keyboard.press('Escape');
 });

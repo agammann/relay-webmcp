@@ -29,7 +29,7 @@ import type {
   Workspace,
   WorkspaceAction,
 } from '@/lib/domain';
-import type { TaskDraft } from '@/lib/project';
+import { createWorkspace, type TaskDraft } from '@/lib/project';
 import {
   activeAssignments,
   dependenciesComplete,
@@ -80,6 +80,21 @@ const tags = (data: FormData, key: string) =>
     .map((line) => line.trim())
     .filter(Boolean);
 type Save = (action: WorkspaceAction) => Promise<void>;
+
+function isPristine(workspace: Workspace) {
+  const initial = createWorkspace(workspace.id);
+  return (
+    workspace.version === initial.version &&
+    !workspace.demoData &&
+    workspace.name === initial.name &&
+    workspace.goal === initial.goal &&
+    !workspace.deadline &&
+    !workspace.tasks.length &&
+    !workspace.activity.length &&
+    !workspace.clarifications.length &&
+    JSON.stringify(workspace.agents) === JSON.stringify(initial.agents)
+  );
+}
 
 function Field({
   label,
@@ -819,6 +834,26 @@ export default function RelayWorkspace() {
     await save(action);
     setModal(null);
   };
+  const exampleButton = workspace && (
+    <button
+      disabled={busy || !!modal}
+      onClick={() => {
+        const action = { type: 'reset_demo' } as const;
+        if (
+          !error &&
+          !fileError &&
+          snapshot().workspace === workspace &&
+          isPristine(workspace)
+        ) {
+          void save(action).catch(() => {}); // Client displays save errors.
+          return;
+        }
+        setModal({ kind: 'replace', title: 'Load example project', action });
+      }}
+    >
+      Explore an example
+    </button>
+  );
   function exportBackup() {
     if (!workspace) return;
     const url = URL.createObjectURL(
@@ -1060,17 +1095,7 @@ export default function RelayWorkspace() {
                         >
                           Create your first task <ArrowRight size={17} />
                         </button>
-                        <button
-                          onClick={() =>
-                            setModal({
-                              kind: 'replace',
-                              title: 'Load example project',
-                              action: { type: 'reset_demo' },
-                            })
-                          }
-                        >
-                          Explore an example
-                        </button>
+                        {exampleButton}
                       </div>
                     </section>
                   ) : (
@@ -1258,6 +1283,7 @@ export default function RelayWorkspace() {
                       ? ` · Target ${workspace.deadline}`
                       : ''}
                   </span>
+                  {workspace.tasks.length > 0 && exampleButton}
                   <button
                     disabled={busy}
                     onClick={() =>

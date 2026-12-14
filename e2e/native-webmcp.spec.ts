@@ -68,8 +68,7 @@ async function ready(page: Page) {
 }
 async function example(page: Page) {
   await page.getByRole('button', { name: 'Explore an example' }).click();
-  await page.getByRole('checkbox').check();
-  await page.getByRole('button', { name: 'Replace current project' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(
     page.getByRole('heading', {
       name: 'Plan a community workshop',
