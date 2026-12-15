@@ -16,7 +16,7 @@ Relay is a project workspace for turning a goal into tasks, handing structured w
 4. Review submissions and questions in **Human inbox**. Read the complete content, evidence, and limitations before approving. Request revisions with feedback when needed.
 5. **Export backup** regularly. Use **Import backup** to restore the project in another browser or device. Restore and **New project** replace the current project only after confirmation.
 
-**Explore an example** loads a three-task community workshop plan. A fresh workspace loads it immediately. If you already have work or history, review the replacement warning and export a backup before confirming. The example contains no fabricated deliverables or progress. You can edit or delete unclaimed tasks; tasks with dependents must be removed from those dependencies before deletion.
+**Explore an example** loads a three-task community workshop plan. A fresh workspace loads it without confirmation. If the save is interrupted, choose **Refresh workspace** to check for the workshop before trying again. If you already have work or history, review the replacement warning and export a backup before confirming. The example contains no fabricated deliverables or progress. You can edit or delete unclaimed tasks; tasks with dependents must be removed from those dependencies before deletion.
 
 ## What actually happens
 

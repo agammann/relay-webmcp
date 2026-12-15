@@ -5,12 +5,14 @@ import { parseWorkspaceAction } from './validation';
 type State = {
   workspace: Workspace | null;
   busy: boolean;
+  exampleStatus: 'loading' | 'unconfirmed' | null;
   error: string | null;
   message: string;
 };
 const initial: State = {
   workspace: null,
   busy: false,
+  exampleStatus: null,
   error: null,
   message: 'Loading saved workspace…',
 };
@@ -38,12 +40,14 @@ async function request(init?: RequestInit) {
     ...init,
     headers: { 'content-type': 'application/json' },
   });
-  const data = (await response.json()) as ActionResult & {
+  const data = (await response.json().catch(() => {
+    throw new Error('The workspace server returned an unreadable response.');
+  })) as ActionResult & {
     success: true;
     error?: string;
   };
-  if (!response.ok || !data.success)
-    throw new Error(data.error ?? 'Relay could not save this change.');
+  if (!response.ok || !data?.success || !data.workspace)
+    throw new Error(data?.error ?? 'Relay could not confirm the workspace.');
   return data;
 }
 let read: Promise<Workspace> | null = null;
@@ -61,15 +65,18 @@ export function loadWorkspace(signal?: AbortSignal): Promise<Workspace> {
           workspace: data.workspace,
           error: null,
           message: 'Workspace loaded.',
+          exampleStatus: state.busy ? state.exampleStatus : null,
         });
       return state.workspace!;
     })
     .catch((error) => {
       update({
         error:
-          error instanceof Error
-            ? error.message
-            : 'Cannot reach the workspace server.',
+          state.exampleStatus === 'unconfirmed'
+            ? 'Relay still couldn’t check the saved project. Check your connection and refresh again.'
+            : error instanceof Error
+              ? error.message
+              : 'Cannot reach the workspace server.',
         message: 'Workspace could not be loaded. Retry when connected.',
       });
       throw error;
@@ -91,7 +98,13 @@ export async function mutateWorkspace(
   if (!state.workspace)
     throw new Error('Workspace is not loaded. Refresh before making changes.');
   const action = parseWorkspaceAction(input);
-  update({ busy: true, error: null });
+  const example = action.type === 'reset_demo';
+  update({
+    busy: true,
+    error: null,
+    message: '',
+    exampleStatus: example ? 'loading' : null,
+  });
   try {
     // Once submitted, wait for confirmation instead of misreporting a committed write as cancelled.
     const data = await request({
@@ -101,13 +114,22 @@ export async function mutateWorkspace(
         action,
       }),
     });
-    update({ workspace: data.workspace, message: data.summary, error: null });
+    update({
+      workspace: data.workspace,
+      message: data.summary,
+      error: null,
+      exampleStatus: null,
+    });
     return data;
   } catch (error) {
     const message =
       error instanceof Error ? error.message : 'Save could not be confirmed.';
     update({
-      error: `${message} Refresh before retrying; an interrupted response can leave a save unconfirmed.`,
+      error: example
+        ? `Relay couldn’t confirm the example loaded. ${message} Refresh to check your saved project before trying again.`
+        : `${message} Refresh before retrying. The server may have saved the change.`,
+      message: '',
+      exampleStatus: example ? 'unconfirmed' : null,
     });
     throw error;
   } finally {

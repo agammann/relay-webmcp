@@ -508,3 +508,85 @@ test('first run loads directly only in an untouched workspace', async ({
   await expect(page.getByRole('checkbox')).not.toBeChecked();
   await page.keyboard.press('Escape');
 });
+
+test('example reports a pending save, recovers by reading, then allows a deliberate retry', async ({
+  page,
+}) => {
+  await open(page);
+  const gate = Promise.withResolvers<void>();
+  let writes = 0;
+  await page.route('**/api/workspace', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    writes++;
+    if (writes !== 1) return route.continue();
+    await gate.promise;
+    await route.fulfill({
+      status: 503,
+      contentType: 'text/html',
+      body: 'Unavailable',
+    });
+  });
+  const hero = page.locator('.hero-empty');
+  const sample = hero.getByRole('button', { name: 'Explore an example' });
+  await sample.press('Enter');
+  try {
+    await expect(sample).toBeDisabled();
+    await expect(hero.getByRole('status')).toHaveText(
+      'Loading example project…',
+    );
+    await expect(page.locator('.task-card')).toHaveCount(0);
+    await expect(page.getByText('Example project loaded.')).toHaveCount(0);
+  } finally {
+    gate.resolve();
+  }
+  await expect(hero.getByRole('alert')).toContainText('couldn’t confirm');
+  await expect(sample).toBeDisabled();
+  const refresh = hero.getByRole('button', { name: 'Refresh workspace' });
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(refresh).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await page.route('**/api/workspace', (route) => route.abort(), { times: 1 });
+  await refresh.click();
+  await expect(hero.getByRole('alert')).toContainText('refresh again');
+  await expect(sample).toBeDisabled();
+  await refresh.click();
+  await expect(sample).toBeEnabled();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  expect(writes).toBe(1);
+  await example(page);
+  await expect(page.getByText('Example project loaded.')).toBeVisible();
+  await expect(page.locator('.task-card')).toHaveCount(3);
+  await expect(page.locator('.task-card .ready')).toHaveCount(1);
+  expect(writes).toBe(2);
+});
+
+test('refresh after a lost example response finds the saved workshop without replaying the write', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  let writes = 0;
+  await page.route('**/api/workspace', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    writes++;
+    const saved = await route.fetch();
+    expect(saved.ok()).toBe(true);
+    await route.abort('connectionreset');
+  });
+  await page.getByRole('button', { name: 'Explore an example' }).click();
+  await expect(page.locator('.hero-empty').getByRole('alert')).toBeVisible();
+  await expect(page.locator('.task-card')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Refresh workspace' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Plan a community workshop' }),
+  ).toBeVisible();
+  await expect(page.locator('.task-card')).toHaveCount(3);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  expect(writes).toBe(1);
+});

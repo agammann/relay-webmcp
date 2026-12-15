@@ -272,6 +272,15 @@ main {
   min-height: 20px;
   margin: 8px 0 20px;
 }
+.example-feedback {
+  flex-basis: 100%;
+  max-width: 100%;
+  font-size: 14px;
+  color: #172d52;
+}
+.example-feedback button {
+  margin-top: 10px;
+}
 .metrics {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

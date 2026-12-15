@@ -813,13 +813,11 @@ function TaskDetail({
 }
 
 export default function RelayWorkspace() {
-  const { workspace, busy, error, message } = useSyncExternalStore(
-    subscribe,
-    snapshot,
-    serverSnapshot,
-  );
+  const { workspace, busy, error, message, exampleStatus } =
+    useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const [view, setView] = useState<View>('overview');
   const [modal, setModal] = useState<Modal>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [fileError, setFileError] = useState('');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
@@ -834,25 +832,53 @@ export default function RelayWorkspace() {
     await save(action);
     setModal(null);
   };
+  async function refresh() {
+    setRefreshing(true);
+    try {
+      await loadWorkspace();
+    } catch {
+      // The shared store keeps the error visible and the last confirmed board intact.
+    } finally {
+      setRefreshing(false);
+    }
+  }
+  const checkExample = exampleStatus === 'unconfirmed';
   const exampleButton = workspace && (
-    <button
-      disabled={busy || !!modal}
-      onClick={() => {
-        const action = { type: 'reset_demo' } as const;
-        if (
-          !error &&
-          !fileError &&
-          snapshot().workspace === workspace &&
-          isPristine(workspace)
-        ) {
-          void save(action).catch(() => {}); // Client displays save errors.
-          return;
-        }
-        setModal({ kind: 'replace', title: 'Load example project', action });
-      }}
-    >
-      Explore an example
-    </button>
+    <>
+      <button
+        disabled={busy || refreshing || !!modal || checkExample}
+        aria-busy={exampleStatus === 'loading'}
+        onClick={() => {
+          const action = { type: 'reset_demo' } as const;
+          if (
+            !error &&
+            !fileError &&
+            snapshot().workspace === workspace &&
+            isPristine(workspace)
+          ) {
+            void save(action).catch(() => {}); // Client displays save errors.
+            return;
+          }
+          setModal({ kind: 'replace', title: 'Load example project', action });
+        }}
+      >
+        Explore an example
+      </button>
+      <output
+        className={exampleStatus === 'loading' ? 'example-feedback' : 'sr-only'}
+      >
+        {exampleStatus === 'loading' ? 'Loading example project…' : ''}
+      </output>
+      {checkExample && (
+        <div className="example-feedback error">
+          <p role="alert">{error}</p>
+          <button disabled={busy || refreshing || !!modal} onClick={refresh}>
+            <RefreshCw size={16} aria-hidden="true" />
+            {refreshing ? 'Checking saved project…' : 'Refresh workspace'}
+          </button>
+        </div>
+      )}
+    </>
   );
   function exportBackup() {
     if (!workspace) return;
@@ -1008,12 +1034,7 @@ export default function RelayWorkspace() {
             >
               Import backup
             </button>
-            <button
-              disabled={busy}
-              onClick={() => {
-                void loadWorkspace().catch(() => {});
-              }}
-            >
+            <button disabled={busy || refreshing} onClick={refresh}>
               <RefreshCw size={16} />
               Refresh
             </button>
@@ -1047,7 +1068,12 @@ export default function RelayWorkspace() {
               }
             }}
           />
-          {(error || fileError) && (
+          {(fileError ||
+            (error &&
+              !(
+                checkExample &&
+                (view === 'overview' || workspace?.tasks.length)
+              ))) && (
             <div role="alert" className="error">
               {fileError || error}
             </div>
@@ -1091,6 +1117,7 @@ export default function RelayWorkspace() {
                       <div className="row">
                         <button
                           className="primary"
+                          disabled={busy}
                           onClick={() => setModal({ kind: 'create' })}
                         >
                           Create your first task <ArrowRight size={17} />
@@ -1423,6 +1450,7 @@ export default function RelayWorkspace() {
           {modal.kind === 'replace' && (
             <ActionForm
               busy={busy}
+              disabled={checkExample && modal.action.type === 'reset_demo'}
               label="Replace current project"
               submit={() => saveAndClose(modal.action)}
             >
