@@ -862,11 +862,13 @@ export default function RelayWorkspace() {
           setModal({ kind: 'replace', title: 'Load example project', action });
         }}
       >
-        Explore an example
+        {exampleStatus === 'loading'
+          ? 'Loading example…'
+          : exampleStatus === 'retry'
+            ? 'Retry loading example'
+            : 'Explore an example'}
       </button>
-      <output
-        className={exampleStatus === 'loading' ? 'example-feedback' : 'sr-only'}
-      >
+      <output className="sr-only">
         {exampleStatus === 'loading' ? 'Loading example project…' : ''}
       </output>
       {checkExample && (
@@ -1454,6 +1456,11 @@ export default function RelayWorkspace() {
               label="Replace current project"
               submit={() => saveAndClose(modal.action)}
             >
+              {checkExample && modal.action.type === 'reset_demo' && (
+                <p>
+                  Close this dialog and choose Refresh workspace before retrying.
+                </p>
+              )}
               <p>
                 This replaces the current project, tasks, and history in this
                 browser workspace. Export a backup first if you want to keep

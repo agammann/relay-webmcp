@@ -5,7 +5,7 @@ import { parseWorkspaceAction } from './validation';
 type State = {
   workspace: Workspace | null;
   busy: boolean;
-  exampleStatus: 'loading' | 'unconfirmed' | null;
+  exampleStatus: 'loading' | 'unconfirmed' | 'retry' | null;
   error: string | null;
   message: string;
 };
@@ -65,7 +65,13 @@ export function loadWorkspace(signal?: AbortSignal): Promise<Workspace> {
           workspace: data.workspace,
           error: null,
           message: 'Workspace loaded.',
-          exampleStatus: state.busy ? state.exampleStatus : null,
+          exampleStatus: state.busy
+            ? state.exampleStatus
+            : state.exampleStatus === 'unconfirmed' &&
+                data.workspace.id === state.workspace?.id &&
+                data.workspace.version === state.workspace?.version
+              ? 'retry'
+              : null,
         });
       return state.workspace!;
     })

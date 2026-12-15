@@ -530,7 +530,9 @@ test('example reports a pending save, recovers by reading, then allows a deliber
   const sample = hero.getByRole('button', { name: 'Explore an example' });
   await sample.press('Enter');
   try {
-    await expect(sample).toBeDisabled();
+    await expect(
+      hero.getByRole('button', { name: 'Loading example…' }),
+    ).toBeDisabled();
     await expect(hero.getByRole('status')).toHaveText(
       'Loading example project…',
     );
@@ -556,10 +558,11 @@ test('example reports a pending save, recovers by reading, then allows a deliber
   await expect(hero.getByRole('alert')).toContainText('refresh again');
   await expect(sample).toBeDisabled();
   await refresh.click();
-  await expect(sample).toBeEnabled();
+  const retry = hero.getByRole('button', { name: 'Retry loading example' });
+  await expect(retry).toBeEnabled();
   await expect(page.getByRole('alert')).toHaveCount(0);
   expect(writes).toBe(1);
-  await example(page);
+  await retry.click();
   await expect(page.getByText('Example project loaded.')).toBeVisible();
   await expect(page.locator('.task-card')).toHaveCount(3);
   await expect(page.locator('.task-card .ready')).toHaveCount(1);
