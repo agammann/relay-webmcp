@@ -87,6 +87,20 @@ test('readiness requires complete packets, matching profile, dependency completi
   assigned.tasks.push(extra);
   assert.deepEqual(getReadyTasks(assigned, 'planning-agent'), []);
 });
+test('a blocked claim identifies the dependency and pending approval', () => {
+  const workspace = claim();
+  const claimOutline: WorkspaceAction = {
+    type: 'claim_task',
+    taskId: 'RP-102',
+    agentId: 'planning-agent',
+  };
+  assert.throws(() => apply(workspace, claimOutline), /RP-101 is incomplete/);
+  const submitted = apply(workspace, delivery);
+  assert.throws(() => apply(submitted, claimOutline), {
+    name: 'RuleError',
+    message: /RP-101 is awaiting human approval/,
+  });
+});
 test('duplicate claims reject and never mutate the original state', () => {
   const before = createSeedWorkspace();
   const after = apply(before, {

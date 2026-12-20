@@ -322,6 +322,19 @@ export function applyWorkspaceAction(
         (item) => item.id === action.taskId,
       )
     ) {
+      if (task.ownerType === 'agent' && task.status === 'backlog') {
+        for (const id of task.dependencies) {
+          const { status } = taskFor(workspace, id);
+          if (status === 'completed') continue;
+          const reason =
+            status === 'human_review'
+              ? 'awaiting human approval'
+              : 'incomplete';
+          throw new RuleError(
+            `Cannot claim ${task.id} because dependency ${id} is ${reason}.`,
+          );
+        }
+      }
       throw new RuleError(
         'The task is not currently available for this agent to claim.',
       );
