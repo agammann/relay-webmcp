@@ -72,6 +72,9 @@ export function getReadyTasks(
     : null;
   if (agentId && !agent)
     throw new RuleError('That agent profile does not exist.');
+  const available = (agent ? [agent] : workspace.agents).filter(
+    (profile) => profile.active && agentHasCapacity(workspace, profile),
+  );
   return workspace.tasks.filter((task) => {
     if (
       task.status !== 'ready' ||
@@ -83,13 +86,14 @@ export function getReadyTasks(
     ) {
       return false;
     }
-    if (agent && (!agent.active || !agentHasCapacity(workspace, agent)))
-      return false;
     const matches = (filters: string[]) =>
       !filters.length ||
       !task.labels.length ||
       task.labels.some((label) => filters.includes(label));
-    return matches(agent?.capabilities ?? []) && matches(capabilities);
+    return (
+      matches(capabilities) &&
+      available.some((profile) => matches(profile.capabilities))
+    );
   });
 }
 
@@ -162,6 +166,9 @@ const requireAssignment = (
   }
   return task;
 };
+
+const latestPendingDeliverable = (task: Task) =>
+  task.deliverables.findLast((item) => item.status === 'pending');
 
 const hasPendingBlocker = (workspace: Workspace, task: Task) =>
   workspace.clarifications.some(
@@ -478,9 +485,7 @@ export function applyWorkspaceAction(
     previousStatus = task.status;
     if (task.status !== 'human_review')
       throw new RuleError('Only work in Human Review can be approved.');
-    const deliverable = [...task.deliverables]
-      .reverse()
-      .find((item) => item.status === 'pending');
+    const deliverable = latestPendingDeliverable(task);
     if (!deliverable)
       throw new RuleError('No pending deliverable is available to approve.');
     deliverable.status = 'approved';
@@ -511,9 +516,7 @@ export function applyWorkspaceAction(
     previousStatus = task.status;
     if (task.status !== 'human_review')
       throw new RuleError('Only work in Human Review can be rejected.');
-    const deliverable = [...task.deliverables]
-      .reverse()
-      .find((item) => item.status === 'pending');
+    const deliverable = latestPendingDeliverable(task);
     if (!deliverable)
       throw new RuleError('No pending deliverable is available to reject.');
     deliverable.status = 'rejected';
