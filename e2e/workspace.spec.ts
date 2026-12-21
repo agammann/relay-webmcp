@@ -158,6 +158,18 @@ test('all six page tools complete a persisted handoff with answers, revisions, a
   await call(page, 'update_task_progress', {
     agentId: 'planning-agent',
     taskId: 'RP-101',
+    note: 'Checking logistics.',
+    completionPercentage: 20,
+    timeSpentMinutes: 5,
+    blocker: 'Room unavailable',
+    missingInformation: 'Need headcount',
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Reported blocker: Room unavailable');
+  await expect(dialog).toContainText('Missing information: Need headcount');
+  await call(page, 'update_task_progress', {
+    agentId: 'planning-agent',
+    taskId: 'RP-101',
     note: 'Reviewed the audience brief.',
     completionPercentage: 35,
     timeSpentMinutes: 12,

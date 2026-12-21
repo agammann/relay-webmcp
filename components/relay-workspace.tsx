@@ -799,10 +799,9 @@ function TaskDetail({
                 {note.completionPercentage}%
               </small>
               <p className="preserve">{note.note}</p>
-              {(note.blocker || note.missingInformation) && (
-                <p>
-                  Reported blocker: {note.blocker ?? note.missingInformation}
-                </p>
+              {note.blocker && <p>Reported blocker: {note.blocker}</p>}
+              {note.missingInformation && (
+                <p>Missing information: {note.missingInformation}</p>
               )}
             </article>
           ))}
