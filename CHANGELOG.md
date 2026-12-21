@@ -1,5 +1,12 @@
 # Changes
 
+## 1.1.6
+
+- List ready tasks only when an active profile has matching capabilities and spare capacity. Use the same pending submission for approval and revision requests.
+- Show example loading progress and let users refresh after an interrupted save before retrying.
+- Reject backups with an out-of-order pending review, an approved deliverable on an unfinished task or a partially recorded clarification answer.
+- Include the existing semver 7.8.6 lockfile update.
+
 ## 1.1.5
 
 - Load the example directly in an untouched workspace. Protect unsaved edits and require confirmation before replacing an existing project.

@@ -264,18 +264,16 @@ export function parseBackup(input: unknown): Workspace {
       )
         fail('invalid deliverable reference or review.');
     }
+    const latestStatus = task.deliverables.at(-1)?.status;
     if (
-      task.deliverables.filter((item) => item.status === 'pending').length !==
-      (task.status === 'human_review' ? 1 : 0)
+      task.deliverables.slice(0, -1).some((item) => item.status !== 'rejected') ||
+      (latestStatus === 'pending') !== (task.status === 'human_review') ||
+      (latestStatus === 'approved') !==
+        (task.ownerType === 'agent' && task.status === 'completed')
     )
-      fail('pending review does not match task state.');
-    if (
-      task.status === 'completed' &&
-      (task.completionPercentage !== 100 ||
-        (task.ownerType === 'agent' &&
-          task.deliverables.at(-1)?.status !== 'approved'))
-    )
-      fail('completion is missing an approval.');
+      fail('deliverable review does not match task state.');
+    if (task.status === 'completed' && task.completionPercentage !== 100)
+      fail('completed tasks must have 100% progress.');
     const questions = workspace.clarifications.filter(
       (item) => item.taskId === task.id,
     );
@@ -301,8 +299,8 @@ export function parseBackup(input: unknown): Workspace {
     )
       fail('unknown clarification owner.');
     if (
-      (question.status === 'answered') !==
-      (question.answer !== null && question.answeredAt !== null)
+      (question.status === 'answered') !== (question.answer !== null) ||
+      (question.status === 'answered') !== (question.answeredAt !== null)
     )
       fail('invalid clarification answer.');
   }

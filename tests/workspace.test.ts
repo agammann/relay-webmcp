@@ -286,3 +286,26 @@ test('sessions are browser-bound and workspace IDs are not cookie credentials', 
   ))!;
   assert.equal(restored.id, one.id);
 });
+
+test('backup review must refer to the latest submission', () => {
+  const revised = apply(apply(claim(), delivery), {
+    type: 'reject_deliverable',
+    taskId: 'RP-101',
+    feedback: 'Add a materials list.',
+  });
+  assert.deepEqual(parseBackup(revised), revised);
+  const reopened = structuredClone(revised);
+  reopened.tasks[0].deliverables[0].status = 'approved';
+  assert.throws(() => parseBackup(reopened), /review/);
+
+  const submitted = apply(revised, delivery);
+  assert.deepEqual(parseBackup(submitted), submitted);
+  submitted.tasks[0].deliverables.reverse();
+  assert.throws(() => parseBackup(submitted), /review/);
+});
+
+test('pending questions cannot contain a partial answer in a backup', () => {
+  const workspace = apply(claim(), question('How many guests?'));
+  workspace.clarifications[0].answer = 'Twelve';
+  assert.throws(() => parseBackup(workspace), /answer/);
+});

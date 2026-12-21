@@ -47,7 +47,7 @@ not delete server-stored work; preserve exports before removing a deployment.
 
 ## Source delivery
 
-Source 1.1.5 includes patched Vite tooling, current dependency and Node 24/26 CI checks, private entry-document revalidation and source archive verification. The main-only publisher releases the checked source archive and verified digests after the workflow passes. Hosted delivery has a separate acceptance check. Prior archives remain immutable.
+Source 1.1.6 includes patched Vite tooling, current dependency and Node 24/26 CI checks, private entry-document revalidation and source archive verification. The main-only publisher releases the checked source archive and verified digests after the workflow passes. Hosted delivery has a separate acceptance check. Prior archives remain immutable.
 
 A maintainer can inspect a clean committed source package locally:
 
