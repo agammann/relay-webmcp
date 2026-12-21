@@ -1,6 +1,6 @@
 # Relay
 
-**One plan for you and your agents.**
+**Why is the workshop outline still locked?** In the [example plan](tests/workspace.test.ts#L159-L180), the topic can be 100% complete and still need approval. Approve the topic to unlock the outline. To try it, choose **Explore an example** in an empty workspace.
 
 Relay is a project workspace for turning a goal into tasks, handing structured work to an agent, and reviewing the result. Create your own project and tasks, track dependencies, answer questions, request revisions, and approve deliverables. Human tasks can be completed directly with a recorded result.
 
