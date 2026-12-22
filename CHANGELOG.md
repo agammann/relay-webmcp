@@ -1,5 +1,9 @@
 # Changes
 
+## 1.1.7
+
+- Task history now shows blockers separately from requests for missing information.
+
 ## 1.1.6
 
 - List ready tasks only when an active profile has matching capabilities and spare capacity. Use the same pending submission for approval and revision requests.
