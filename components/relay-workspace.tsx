@@ -1151,6 +1151,31 @@ export default function RelayWorkspace() {
                       )}
                     </>
                   )}
+                  {workspace.demoData && (() => {
+                    const first = workspace.tasks.find(task => task.id === 'RP-101');
+                    const next = workspace.tasks.find(task => task.id === 'RP-102');
+                    if (!first || !next) return null;
+                    const unlocked = dependenciesComplete(workspace, next);
+                    return (
+                      <section className="guide" aria-label="Guided workshop example">
+                        <div>
+                          <h3>Try the workshop approval workflow</h3>
+                          <p>Open the topic task, submit a fictional deliverable, request revisions with feedback, and then approve a revised result. No real event is booked.</p>
+                          <button onClick={() => setModal({kind:'task', id:first.id})}>Open workshop topic</button>
+                        </div>
+                        <div>
+                          <h3>Topic status</h3>
+                          <p role="status">{statusNames[first.status]}</p>
+                          <p>The outline waits for the topic's approval, not merely a progress update.</p>
+                        </div>
+                        <div>
+                          <h3>Outline dependency</h3>
+                          <p role="status">{unlocked ? 'Dependency complete: outline can proceed.' : 'Locked until topic approval.'}</p>
+                          <button onClick={() => setModal({kind:'task', id:next.id})}>Inspect workshop outline</button>
+                        </div>
+                      </section>
+                    );
+                  })()}
                   <section className="guide">
                     <div>
                       <span className="step">01</span>
