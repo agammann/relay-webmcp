@@ -1018,6 +1018,7 @@ export default function RelayWorkspace() {
             </button>
           </div>
           <div className="toolbar">
+            <Link className="practice-link" href="/practice" prefetch={false}>Try private practice</Link>
             <button
               disabled={!workspace || busy}
               onClick={() => setModal({ kind: 'project' })}
