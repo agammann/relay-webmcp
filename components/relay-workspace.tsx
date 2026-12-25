@@ -1165,12 +1165,12 @@ export default function RelayWorkspace() {
                         </div>
                         <div>
                           <h3>Topic status</h3>
-                          <p role="status">{statusNames[first.status]}</p>
-                          <p>The outline waits for the topic's approval, not merely a progress update.</p>
+                          <output style={{display:'block'}}>{statusNames[first.status]}</output>
+                          <p>The outline waits for the topic&apos;s approval, not merely a progress update.</p>
                         </div>
                         <div>
                           <h3>Outline dependency</h3>
-                          <p role="status">{unlocked ? 'Dependency complete: outline can proceed.' : 'Locked until topic approval.'}</p>
+                          <output style={{display:'block'}}>{unlocked ? 'Dependency complete: outline can proceed.' : 'Locked until topic approval.'}</output>
                           <button onClick={() => setModal({kind:'task', id:next.id})}>Inspect workshop outline</button>
                         </div>
                       </section>
