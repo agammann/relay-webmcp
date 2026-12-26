@@ -160,18 +160,21 @@ export default function RelayPractice() {
                 <span>Revision feedback</span>
                 <textarea
                   value={feedback}
-                  maxLength={1200}
+                  aria-describedby="revision-hint"
+                  minLength={2}
+                  maxLength={1000}
                   rows={3}
                   onChange={(e) => setFeedback(e.target.value)}
                 />
               </label>
-              <p>
-                The next scripted revision adds a materials list and timing; it
-                is not AI-generated from custom feedback.
+              <p id="revision-hint">
+                Use 2–1,000 characters to request a revision. The scripted
+                revision always adds a materials list and timing, regardless
+                of your feedback.
               </p>
               <div className="row">
                 <button
-                  disabled={!feedback.trim()}
+                  disabled={feedback.trim().length < 2}
                   onClick={() =>
                     perform({
                       type: 'reject_deliverable',

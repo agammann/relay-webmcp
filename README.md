@@ -1,6 +1,6 @@
 # Relay
 
-**Why is the workshop outline still locked?** In the [example plan](tests/workspace.test.ts#L159-L180), the topic can be 100% complete and still need approval. Approve the topic to unlock the outline. To try it, choose **Explore an example** in an empty workspace.
+**Why is the workshop outline still locked?** In the [example plan](tests/workspace.test.ts#L159-L180), the topic can be 100% complete and still need approval. [Try private practice](https://relay.alx21.chatgpt.site/practice) to claim the topic, review a sample and approve it to unlock the outline. Practice stays in memory and leaves your saved project untouched.
 
 Relay is a project workspace for turning a goal into tasks, handing structured work to an agent, and reviewing the result. Create your own project and tasks, track dependencies, answer questions, request revisions, and approve deliverables. Human tasks can be completed directly with a recorded result.
 
@@ -69,10 +69,11 @@ Requires **Node.js 24+** and **pnpm 11.19.0**. CI checks Node 24.0.0 and 26.13.1
 
 Source **1.1.7** includes patched Vite development tooling, private revalidation for the entry document, the MIT license and a frozen lockfile. Download `relay_1.1.7_source.zip` and its checksums from the [1.1.7 release](https://github.com/agammann/relay-webmcp/releases/tag/v1.1.7). Verify with PowerShell `Get-FileHash relay_1.1.7_source.zip -Algorithm SHA256` or Linux `sha256sum -c SHA256SUMS`, then enter `relay-1.1.7` and run the same frozen installation below.
 
+The commands below install the current version with private practice at `http://localhost:3013/practice`. For the archived release without practice, run `git checkout v1.1.7` after entering the repository and before installing dependencies.
+
 ```sh
 git clone https://github.com/agammann/relay-webmcp.git
 cd relay-webmcp
-git checkout v1.1.7
 pnpm install --frozen-lockfile
 pnpm build
 pnpm start --port 3013

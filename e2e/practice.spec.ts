@@ -32,8 +32,15 @@ test('browser-memory practice is isolated, handles the real approval rules, and 
   await expect(page.getByRole('alert')).toContainText(
     'awaiting human approval',
   );
-  await page.getByLabel('Revision feedback').fill('Please add timing.');
-  await page.getByRole('button', { name: 'Request revision' }).click();
+  const feedback = page.getByLabel('Revision feedback');
+  const revise = page.getByRole('button', { name: 'Request revision' });
+  await feedback.fill(' ? ');
+  await expect(revise).toBeDisabled();
+  await expect(feedback).toHaveAttribute('maxlength', '1000');
+  await feedback.fill('OK');
+  await expect(revise).toBeEnabled();
+  await feedback.fill('Please add timing.');
+  await revise.click();
   await expect(page.getByLabel('Topic status')).toHaveText('In progress');
   await expect(
     page.getByText('Please add timing.', { exact: false }),
