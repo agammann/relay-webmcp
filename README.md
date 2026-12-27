@@ -67,7 +67,7 @@ The October 7, 2026 local checks passed all five ordinary cases on Chromium **14
 
 Requires **Node.js 24+** and **pnpm 11.19.0**. CI checks Node 24.0.0 and 26.13.1. No provider API key is needed.
 
-Source **1.1.7** includes patched Vite development tooling, private revalidation for the entry document, the MIT license and a frozen lockfile. Download `relay_1.1.7_source.zip` and its checksums from the [1.1.7 release](https://github.com/agammann/relay-webmcp/releases/tag/v1.1.7). Verify with PowerShell `Get-FileHash relay_1.1.7_source.zip -Algorithm SHA256` or Linux `sha256sum -c SHA256SUMS`, then enter `relay-1.1.7` and run the same frozen installation below.
+Source **1.1.8** includes patched Vite development tooling, private revalidation for the entry document, the MIT license and a frozen lockfile. Download `relay_1.1.8_source.zip` and its checksums from the [1.1.8 release](https://github.com/agammann/relay-webmcp/releases/tag/v1.1.8). Verify with PowerShell `Get-FileHash relay_1.1.8_source.zip -Algorithm SHA256` or Linux `sha256sum -c SHA256SUMS`, then enter `relay-1.1.8` and run the same frozen installation below.
 
 The commands below install the current version with private practice at `http://localhost:3013/practice`. For the archived release without practice, run `git checkout v1.1.7` after entering the repository and before installing dependencies.
 
